@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Conexión · Estudio Viral</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<main>
+  <div id="bien" hidden>
+    <div class="ok">✅</div>
+    <h1>Cuenta autorizada</h1>
+    <p>Último paso: copia este código y pégalo en GitHub, en
+       <strong>Actions → Conectar cuenta → Run workflow</strong>. Vence en unos minutos.</p>
+    <div class="tarjeta">
+      <code class="codigo" id="codigo"></code>
+      <button id="copiar">Copiar código</button>
+      <button class="secundario" id="abrir">Abrir GitHub Actions</button>
+    </div>
+  </div>
+
+  <div id="mal" hidden>
+    <div class="ok">⚠️</div>
+    <h1>No se autorizó</h1>
+    <p id="detalle">La plataforma no envió un código. Vuelve a intentar la conexión desde GitHub.</p>
+  </div>
+
+  <p class="pie"><a href="privacidad.html">Política de privacidad</a> · <a href="terminos.html">Términos de uso</a></p>
+</main>
+<script>
+  // El código solo vive en esta pantalla: no se envía a ningún servidor.
+  var q = new URLSearchParams(location.search);
+  var codigo = q.get("code");
+  if (codigo) {
+    var estado = q.get("state") || "";
+    var valor = estado ? estado + ":" + codigo : codigo;
+    document.getElementById("codigo").textContent = valor;
+    document.getElementById("bien").hidden = false;
+    document.getElementById("copiar").onclick = function () {
+      var b = this;
+      function hecho() { b.textContent = "¡Copiado!"; }
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(valor).then(hecho, function () { seleccionar(); });
+      } else { seleccionar(); }
+      function seleccionar() {
+        var r = document.createRange(); r.selectNodeContents(document.getElementById("codigo"));
+        var s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = "Selecciona y copia";
+      }
+    };
+    document.getElementById("abrir").onclick = function () {
+      location.href = "https://github.com/jesusrobledo648-cmyk/estudio-viral/actions/workflows/conectar.yml";
+    };
+    history.replaceState(null, "", location.pathname);
+  } else {
+    var err = q.get("error_description") || q.get("error");
+    if (err) document.getElementById("detalle").textContent = "Motivo: " + err;
+    document.getElementById("mal").hidden = false;
+  }
+</script>
+</body>
+</html>
